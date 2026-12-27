@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.6](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.5...v1.6.6) (2026-12-27)
+
+
+### Bug Fixes
+
+* mark queued optimize jobs as failed when a table fails ([ae9e295](https://github.com/gigerIT/laravel-mysql-optimize/commit/ae9e29510ae2033f2391af5f8f37818573cca37a))
+* mark queued optimize jobs as failed when a table fails ([7153571](https://github.com/gigerIT/laravel-mysql-optimize/commit/7153571ab0d8285f4abd49f01b8f5809afe3f2ab)), refs [#48](https://github.com/gigerIT/laravel-mysql-optimize/issues/48)
+
 ## [1.6.5](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.4...v1.6.5) (2026-12-27)
 
 
