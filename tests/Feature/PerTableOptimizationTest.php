@@ -137,7 +137,7 @@ it('child validates before DDL and executes only its table', function () {
 
     Log::spy();
     $action = Mockery::mock(OptimizeTableAction::class);
-    $action->shouldReceive('execute')->once()->with('test_db', 'users')->andReturn(true);
+    $action->shouldReceive('optimize')->once()->with('test_db', 'users')->andReturn(null);
 
     $reservedJob = Mockery::mock(QueueJob::class);
     $reservedJob->shouldReceive('getConnectionName')->once()->andReturn('actual');
@@ -187,7 +187,7 @@ it('child rejects unsafe actual configuration before DDL or logging', function (
 
     Log::spy();
     $action = Mockery::mock(OptimizeTableAction::class);
-    $action->shouldNotReceive('execute');
+    $action->shouldNotReceive('optimize');
     $reservedJob = Mockery::mock(QueueJob::class);
     $reservedJob->shouldReceive('getConnectionName')->once()->andReturn('actual');
 
@@ -208,7 +208,7 @@ it('child failure cannot dispatch or replay other tables', function () {
 
     Queue::fake();
     $action = Mockery::mock(OptimizeTableAction::class);
-    $action->shouldReceive('execute')->once()->with('test_db', 'users')
+    $action->shouldReceive('optimize')->once()->with('test_db', 'users')
         ->andThrow(new RuntimeException('optimization failed'));
     $reservedJob = Mockery::mock(QueueJob::class);
     $reservedJob->shouldReceive('getConnectionName')->once()->andReturn('actual');
@@ -228,7 +228,7 @@ it('child logs correlated attempt failure with duration and rethrows', function 
 
     Log::spy();
     $action = Mockery::mock(OptimizeTableAction::class);
-    $action->shouldReceive('execute')->once()->with('test_db', 'users')
+    $action->shouldReceive('optimize')->once()->with('test_db', 'users')
         ->andThrow(new RuntimeException('optimization failed'));
     $reservedJob = Mockery::mock(QueueJob::class);
     $reservedJob->shouldReceive('getConnectionName')->once()->andReturn('actual');

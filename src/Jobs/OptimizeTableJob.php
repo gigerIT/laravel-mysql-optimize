@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use MySQLOptimizer\Actions\OptimizeTableAction;
+use MySQLOptimizer\Exceptions\OptimizationFailedException;
 use MySQLOptimizer\Jobs\Concerns\ConfiguresOptimizerQueue;
 use Throwable;
 
@@ -52,7 +53,11 @@ class OptimizeTableJob implements ShouldBeUnique, ShouldQueue
         }
 
         try {
-            $success = $action->execute($this->database, $this->table);
+            $failure = $action->optimize($this->database, $this->table);
+
+            if ($failure !== null) {
+                throw new OptimizationFailedException([$this->table => $failure], 1);
+            }
         } catch (Throwable $exception) {
             if ($this->shouldLog) {
                 Log::error('MySQLOptimizer: Table optimization attempt failed', [
@@ -68,7 +73,7 @@ class OptimizeTableJob implements ShouldBeUnique, ShouldQueue
         if ($this->shouldLog) {
             Log::info('MySQLOptimizer: Table optimization completed', [
                 ...$this->logContext(),
-                'success' => $success,
+                'success' => true,
                 'duration_ms' => (hrtime(true) - $startedAt) / 1_000_000,
             ]);
         }

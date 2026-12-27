@@ -9,11 +9,13 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use MySQLOptimizer\Actions\OptimizeTablesAction;
 use MySQLOptimizer\Actions\ResolveOptimizationTargetsAction;
+use MySQLOptimizer\Exceptions\OptimizationFailedException;
 use MySQLOptimizer\Jobs\Concerns\ConfiguresOptimizerQueue;
 use MySQLOptimizer\Support\QueueConfigurationValidator;
 use Throwable;
@@ -128,20 +130,6 @@ class OptimizeTablesJob implements ShouldBeUnique, ShouldQueue
                     }
                 },
             );
-
-            if ($this->shouldLog) {
-                $totalTables = $results->count();
-                $successfulTables = $results->where('success', true)->count();
-
-                Log::info('MySQLOptimizer: Optimization job completed ✅', [
-                    'run_id' => $this->runId,
-                    'total_tables' => $totalTables,
-                    'successful' => $successfulTables,
-                    'failed' => $totalTables - $successfulTables,
-                    'database' => $this->database ?? 'default',
-                    'job' => $this->queueJobContext(),
-                ]);
-            }
         } catch (Throwable $exception) {
             if ($this->shouldLog) {
                 Log::error('MySQLOptimizer: Optimization job failed ❌', [
@@ -154,6 +142,26 @@ class OptimizeTablesJob implements ShouldBeUnique, ShouldQueue
             }
 
             throw $exception;
+        }
+
+        $totalTables = $results->count();
+        $failures = $results->where('success', false)->pluck('message', 'table')->all();
+
+        if ($failures !== []) {
+            $this->failForTables($failures, $totalTables);
+
+            return;
+        }
+
+        if ($this->shouldLog) {
+            Log::info('MySQLOptimizer: Optimization job completed ✅', [
+                'run_id' => $this->runId,
+                'total_tables' => $totalTables,
+                'successful' => $totalTables,
+                'failed' => 0,
+                'database' => $this->database ?? 'default',
+                'job' => $this->queueJobContext(),
+            ]);
         }
     }
 
@@ -173,6 +181,8 @@ class OptimizeTablesJob implements ShouldBeUnique, ShouldQueue
         $targets = (new ResolveOptimizationTargetsAction($builder))
             ->execute($this->database, $this->tables);
 
+        $failures = [];
+
         foreach ($targets->tables as $table) {
             $child = new OptimizeTableJob(
                 $targets->database,
@@ -181,7 +191,13 @@ class OptimizeTablesJob implements ShouldBeUnique, ShouldQueue
                 $this->runId,
             );
             $child->routeTo($connection, $queue);
-            dispatch($child);
+
+            try {
+                dispatch($child);
+            } catch (OptimizationFailedException $exception) {
+                // Only a sync connection runs the child here; the other tables still get their turn.
+                $failures += $exception->failures;
+            }
         }
 
         if ($this->shouldLog) {
@@ -192,6 +208,29 @@ class OptimizeTablesJob implements ShouldBeUnique, ShouldQueue
                 'job' => $this->queueJobContext(),
             ]);
         }
+
+        if ($failures !== []) {
+            $this->failForTables($failures, $targets->tables->count());
+        }
+    }
+
+    /**
+     * Fail without a retry, which would optimize the tables that already succeeded again.
+     *
+     * @param  array<string, string>  $failures
+     */
+    private function failForTables(array $failures, int $totalTables): void
+    {
+        $exception = new OptimizationFailedException($failures, $totalTables);
+
+        // These callers only notice a thrown exception. The sync queue then fails the job itself, which calls
+        // failed() for the log line; direct handle() and dispatchNow() calls have no such line.
+        if ($this->job === null || $this->job instanceof SyncJob) {
+            throw $exception;
+        }
+
+        // Do not throw as well: job middleware such as ThrottlesExceptions would release the failed job again.
+        $this->fail($exception);
     }
 
     private function ensureRunId(): string
