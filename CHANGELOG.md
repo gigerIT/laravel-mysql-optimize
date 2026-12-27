@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.3](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.2...v1.6.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* skip MariaDB sequences when optimizing tables ([bf7f068](https://github.com/gigerIT/laravel-mysql-optimize/commit/bf7f068e08c83a55ccfcf8e4ce13e2f092c63668)), refs [#41](https://github.com/gigerIT/laravel-mysql-optimize/issues/41)
+* skip views and sequences when optimizing tables ([34b540a](https://github.com/gigerIT/laravel-mysql-optimize/commit/34b540a19fa7bc54d32a43357c42b6c90212ed89))
+* skip views when optimizing tables ([306231e](https://github.com/gigerIT/laravel-mysql-optimize/commit/306231e7f864a548be3106be076e511299b2be75)), refs [#38](https://github.com/gigerIT/laravel-mysql-optimize/issues/38)
+
 ## [1.6.2](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.1...v1.6.2) (2026-12-27)
 
 
