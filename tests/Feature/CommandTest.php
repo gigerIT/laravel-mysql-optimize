@@ -28,6 +28,7 @@ describe('db:optimize command', function () {
             $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
             $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
             $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+            $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
             $queryBuilder->shouldReceive('get')->andReturn(collect([
                 (object) ['TABLE_NAME' => 'users'],
                 (object) ['TABLE_NAME' => 'posts'],
@@ -78,6 +79,7 @@ describe('db:optimize command', function () {
             $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
             $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
             $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+            $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
             $queryBuilder->shouldReceive('whereRaw')->with('TABLE_NAME IN (?)', ['users'])->andReturnSelf();
             $queryBuilder->shouldReceive('get')->andReturn(collect([
                 (object) ['TABLE_NAME' => 'users'],

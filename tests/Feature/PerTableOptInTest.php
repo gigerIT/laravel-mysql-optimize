@@ -24,6 +24,7 @@ it('defaults to monolithic mode and executes tables sequentially without childre
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
         (object) ['TABLE_NAME' => 'users'],
         (object) ['TABLE_NAME' => 'posts'],
@@ -106,6 +107,7 @@ it('fans out canonical table names when per table mode is enabled', function () 
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_NAME IN (?)', ['users'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
         (object) ['TABLE_NAME' => 'Users'],
@@ -132,6 +134,7 @@ it('resolves requested table aliases to canonical names', function () {
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_NAME IN (?)', ['users'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
         (object) ['TABLE_NAME' => 'Users'],
@@ -150,6 +153,7 @@ it('rejects duplicate requested table identities', function () {
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_NAME IN (?,?)', ['Users', 'users'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
         (object) ['TABLE_NAME' => 'Users'],
@@ -173,6 +177,7 @@ it('resolves an explicit database alias to its canonical schema name', function 
     $tableQuery->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $tableQuery->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $tableQuery->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['Test_DB'])->andReturnSelf();
+    $tableQuery->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $tableQuery->shouldReceive('get')->once()->andReturn(collect([
         (object) ['TABLE_NAME' => 'Users'],
     ]));
@@ -222,6 +227,7 @@ it('runs a legacy serialized monolithic job without initialized run id', functio
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_NAME IN (?)', ['users'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
         (object) ['TABLE_NAME' => 'users'],
@@ -267,6 +273,7 @@ it('preserves requested table order while resolving canonical names', function (
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()
         ->with('TABLE_NAME IN (?,?)', ['posts', 'users'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
@@ -288,6 +295,7 @@ it('preserves exact case-sensitive table identities', function () {
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()
         ->with('TABLE_NAME IN (?,?)', ['users', 'Users'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
@@ -310,6 +318,7 @@ it('preserves requested order in synchronous results and progress', function () 
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()
         ->with('TABLE_NAME IN (?,?)', ['posts', 'users'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
@@ -359,6 +368,7 @@ it('preserves requested order when dispatching per table children', function () 
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()
         ->with('TABLE_NAME IN (?,?)', ['posts', 'users'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([

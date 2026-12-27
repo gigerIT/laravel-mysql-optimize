@@ -51,11 +51,7 @@ class ResolveOptimizationTargetsAction
         $tableList = collect($tables);
 
         if ($tableList->isEmpty()) {
-            return $this->builder
-                ->newQuery()
-                ->selectRaw('TABLE_NAME')
-                ->fromRaw('INFORMATION_SCHEMA.TABLES')
-                ->whereRaw('TABLE_SCHEMA = ?', [$database])
+            return $this->tablesQuery($database)
                 ->get()
                 ->pluck('TABLE_NAME');
         }
@@ -69,14 +65,21 @@ class ResolveOptimizationTargetsAction
     {
         $placeholders = str_repeat('?,', $tables->count() - 1).'?';
 
+        return $this->tablesQuery($database)
+            ->whereRaw("TABLE_NAME IN ({$placeholders})", $tables->values()->toArray())
+            ->get()
+            ->pluck('TABLE_NAME');
+    }
+
+    private function tablesQuery(string $database): Builder
+    {
+        // Exclude views and sequences instead of requiring BASE TABLE: MariaDB reports system-versioned tables as their own type.
         return $this->builder
             ->newQuery()
             ->selectRaw('TABLE_NAME')
             ->fromRaw('INFORMATION_SCHEMA.TABLES')
             ->whereRaw('TABLE_SCHEMA = ?', [$database])
-            ->whereRaw("TABLE_NAME IN ({$placeholders})", $tables->values()->toArray())
-            ->get()
-            ->pluck('TABLE_NAME');
+            ->whereRaw("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')");
     }
 
     private function orderCanonicalTables(Collection $requestedTables, Collection $canonicalTables): Collection
