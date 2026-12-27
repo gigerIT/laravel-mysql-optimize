@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.5](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.4...v1.6.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* detect db:optimize failures independent of the server language ([8255467](https://github.com/gigerIT/laravel-mysql-optimize/commit/82554679743aba206deb09e83a5038d6e2b7d96a))
+* detect db:optimize failures independent of the server language ([8a17a07](https://github.com/gigerIT/laravel-mysql-optimize/commit/8a17a07b4512932adad9121ac37e485f0d0bafba)), refs [#44](https://github.com/gigerIT/laravel-mysql-optimize/issues/44)
+
 ## [1.6.4](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.3...v1.6.4) (2026-12-27)
 
 
