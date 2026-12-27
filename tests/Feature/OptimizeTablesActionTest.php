@@ -323,6 +323,17 @@ describe('optimizeTable', function () {
         expect($result)->toBeTrue();
     });
 
+    it('returns true when the table is already up to date', function () {
+        $this->builder->shouldReceive('getConnection')->andReturn($this->connection);
+        $this->connection->shouldReceive('select')
+            ->with('OPTIMIZE TABLE `:memory:`.`users`')
+            ->andReturn([(object) ['Msg_type' => 'status', 'Msg_text' => 'Table is already up to date']]);
+
+        $result = $this->action->optimizeTable('users');
+
+        expect($result)->toBeTrue();
+    });
+
     it('escapes backticks in table names before optimizing', function () {
         $this->builder->shouldReceive('getConnection')->andReturn($this->connection);
         $this->connection->shouldReceive('select')

@@ -14,7 +14,9 @@ class OptimizeTableAction
             'OPTIMIZE TABLE '.$this->quoteIdentifier($database).'.'.$this->quoteIdentifier($table)
         );
 
-        return collect($result)->pluck('Msg_text')->contains('OK');
+        return collect($result)
+            ->whereIn('Msg_text', ['OK', 'Table is already up to date'])
+            ->isNotEmpty();
     }
 
     private function quoteIdentifier(string $identifier): string
