@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.4](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.3...v1.6.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* report failed synchronous db:optimize runs with a failing exit code ([4ecc4d9](https://github.com/gigerIT/laravel-mysql-optimize/commit/4ecc4d9f366ffc93fe6c6f9d71e6b0b34d10a20b))
+* report failed synchronous db:optimize runs with a failing exit code ([ce3ffad](https://github.com/gigerIT/laravel-mysql-optimize/commit/ce3ffadf6a95443a4904513b3455714ec9ebf9a7)), refs [#44](https://github.com/gigerIT/laravel-mysql-optimize/issues/44)
+
 ## [1.6.3](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.2...v1.6.3) (2026-12-27)
 
 
