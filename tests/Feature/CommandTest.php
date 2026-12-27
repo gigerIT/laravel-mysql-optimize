@@ -59,7 +59,39 @@ describe('db:optimize command', function () {
 
             $this->artisan('db:optimize', ['--database' => 'nonexistent_db'])
                 ->expectsOutputToContain('Optimization failed')
-                ->assertSuccessful();
+                ->assertFailed();
+        });
+
+        it('fails and names the failed tables when only some tables are optimized', function () {
+            $builder = Mockery::mock(Builder::class);
+            $connection = Mockery::mock(Connection::class);
+            $queryBuilder = Mockery::mock(Builder::class);
+
+            $this->app->when(Command::class)
+                ->needs(Builder::class)
+                ->give(fn () => $builder);
+
+            config(['mysql-optimizer.database' => 'test_db']);
+
+            $builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+            $queryBuilder->shouldReceive('selectRaw', 'fromRaw', 'whereRaw')->andReturnSelf();
+            $queryBuilder->shouldReceive('get')->andReturn(collect([
+                (object) ['TABLE_NAME' => 'users'],
+                (object) ['TABLE_NAME' => 'posts'],
+            ]));
+
+            $builder->shouldReceive('getConnection')->andReturn($connection);
+            $connection->shouldReceive('select')
+                ->with('OPTIMIZE TABLE `test_db`.`users`')
+                ->andReturn([(object) ['Msg_text' => 'OK']]);
+            $connection->shouldReceive('select')
+                ->with('OPTIMIZE TABLE `test_db`.`posts`')
+                ->andReturn([(object) ['Msg_text' => 'Operation failed']]);
+
+            $this->artisan('db:optimize')
+                ->expectsOutputToContain('Optimization Completed: 1/2 tables optimized successfully')
+                ->expectsOutputToContain('Optimization failed for: posts')
+                ->assertFailed();
         });
 
         it('optimizes specific tables when --table option is provided', function () {

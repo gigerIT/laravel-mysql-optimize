@@ -68,11 +68,9 @@ class Command extends BaseCommand
 
         if ($isQueued) {
             return $this->handleQueuedOptimization($database, $tables, $shouldLog);
-        } else {
-            $this->handleSynchronousOptimization($database, $tables);
         }
 
-        return self::SUCCESS;
+        return $this->handleSynchronousOptimization($database, $tables);
     }
 
     /**
@@ -101,7 +99,7 @@ class Command extends BaseCommand
     /**
      * Handle synchronous optimization
      */
-    protected function handleSynchronousOptimization(?string $database, array $tables): void
+    protected function handleSynchronousOptimization(?string $database, array $tables): int
     {
         $this->info('Starting Optimization.');
 
@@ -131,8 +129,19 @@ class Command extends BaseCommand
 
             $this->info(PHP_EOL."Optimization Completed: {$successful}/{$total} tables optimized successfully");
 
+            $failed = $results->where('success', false);
+
+            if ($failed->isNotEmpty()) {
+                $this->error('Optimization failed for: '.$failed->implode('table', ', '));
+
+                return self::FAILURE;
+            }
+
+            return self::SUCCESS;
         } catch (\Exception $e) {
             $this->error('Optimization failed: '.$e->getMessage());
+
+            return self::FAILURE;
         }
     }
 }

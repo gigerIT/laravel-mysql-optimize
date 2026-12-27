@@ -15,7 +15,12 @@ class OptimizeTableAction
         );
 
         return collect($result)
-            ->whereIn('Msg_text', ['OK', 'Table is already up to date'])
+            ->whereIn('Msg_text', [
+                'OK',
+                'Table is already up to date',
+                // MEMORY, CSV and similar engines: there is nothing to optimize, so nothing failed.
+                "The storage engine for the table doesn't support optimize",
+            ])
             ->isNotEmpty();
     }
 
