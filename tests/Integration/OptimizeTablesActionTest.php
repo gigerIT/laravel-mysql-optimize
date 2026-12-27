@@ -35,6 +35,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
+    DB::statement('DROP VIEW IF EXISTS test_users_view');
     DB::statement('DROP TABLE IF EXISTS test_users');
     DB::statement('DROP TABLE IF EXISTS test_posts');
     DB::statement('DROP TABLE IF EXISTS test_myisam');
@@ -113,6 +114,31 @@ describe('getTableCount', function () {
         expect($action->getTableCount(null, ['test_users']))->toBe(1);
         expect($action->getTableCount(null, ['test_users', 'test_posts']))->toBe(2);
     });
+});
+
+describe('views', function () {
+    beforeEach(function () {
+        DB::statement('CREATE VIEW test_users_view AS SELECT * FROM test_users');
+    });
+
+    it('skips views when optimizing the whole database', function () {
+        $action = new OptimizeTablesAction(DB::query());
+        $results = $action->execute();
+
+        expect($results->pluck('table')->all())
+            ->toContain('test_users', 'test_posts')
+            ->not->toContain('test_users_view')
+            ->and($results->where('success', false)->all())->toBe([])
+            ->and($action->getTableCount())->toBe($results->count());
+    });
+
+    it('treats a requested view like a table that does not exist', function (array $tables) {
+        $action = new OptimizeTablesAction(DB::query());
+        $action->execute(null, $tables);
+    })->with([
+        'view only' => [['test_users_view']],
+        'table and view' => [['test_users', 'test_users_view']],
+    ])->throws(TableNotFoundException::class, "One or more tables provided doesn't exists.");
 });
 
 describe('optimizeTable', function () {

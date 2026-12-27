@@ -68,7 +68,7 @@ php artisan db:optimize [--database=default] [--table=*] [--queued] [--no-log]
 Options:
 
 - `--database=default`: Database name to optimize. Use `default` to use `config('mysql-optimizer.database')`.
-- `--table=*`: Repeatable. If omitted, all tables in the target database are optimized.
+- `--table=*`: Repeatable. If omitted, all tables in the target database are optimized. Views are never optimized; requesting one fails like a table that does not exist.
 - `--queued`: Queue the optimization as a job instead of running synchronously.
 - `--no-log`: Disable job logging; only applies when `--queued` is used.
 
