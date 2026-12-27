@@ -19,6 +19,7 @@ describe('resolveDatabase', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -43,6 +44,7 @@ describe('resolveDatabase', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -109,6 +111,7 @@ describe('resolveTables', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -132,6 +135,7 @@ describe('resolveTables', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
 
         // existsTables check
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
@@ -159,6 +163,7 @@ describe('resolveTables', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
 
         // existsTables check - returns fewer than requested
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
@@ -178,6 +183,7 @@ describe('execute', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -205,6 +211,7 @@ describe('execute', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -234,6 +241,7 @@ describe('execute', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -259,6 +267,7 @@ describe('getTableCount', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -279,6 +288,7 @@ describe('getTableCount', function () {
 
         $queryBuilder = Mockery::mock(Builder::class);
         $this->builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+        mockExistingDatabase($queryBuilder, 'test_db');
 
         // existsTables check
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
@@ -344,6 +354,25 @@ describe('optimizeTable', function () {
 
         expect($result)->toBeTrue();
     });
+
+    it('judges the result without relying on translated messages', function (array $rows, bool $expected) {
+        $this->builder->shouldReceive('getConnection')->andReturn($this->connection);
+        $this->connection->shouldReceive('select')->andReturn(array_map(
+            fn (array $row) => (object) ['Msg_type' => $row[0], 'Msg_text' => $row[1]],
+            $rows,
+        ));
+
+        expect($this->action->optimizeTable('users'))->toBe($expected);
+    })->with([
+        'unsupported engine' => [[['note', 'Die Speicher-Engine für diese Tabelle unterstützt kein optimize']], true],
+        'note next to an error' => [[
+            ['note', 'Table does not support optimize, doing recreate + analyze instead'],
+            ['error', "Fehlerhafter Vorgabewert (DEFAULT) für 'd'"],
+            ['status', 'Operation failed'],
+        ], false],
+        'missing table' => [[['Error', "Tabelle 'a.b' existiert nicht"], ['status', 'Operation failed']], false],
+        'no rows' => [[], false],
+    ]);
 
     it('escapes backticks in table names before optimizing', function () {
         $this->builder->shouldReceive('getConnection')->andReturn($this->connection);

@@ -147,7 +147,8 @@ describe('OptimizeTablesJob queue configuration', function () {
         Log::spy();
         $builder = Mockery::mock(Builder::class);
         $query = Mockery::mock(Builder::class);
-        $builder->shouldReceive('newQuery')->once()->andReturn($query);
+        $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+        mockExistingDatabase($query, 'test_db');
         $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
         $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();

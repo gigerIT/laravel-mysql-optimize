@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Database\Query\Builder;
+use Mockery\MockInterface;
 use Tests\Integration\IntegrationTestCase;
 use Tests\RedisIntegration\RedisIntegrationTestCase;
 use Tests\TestCase;
@@ -40,3 +42,14 @@ pest()->extend(RedisIntegrationTestCase::class)->in('RedisIntegration');
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/**
+ * Let the mocked query find the database in INFORMATION_SCHEMA.
+ */
+function mockExistingDatabase(Builder&MockInterface $query, string $database): void
+{
+    $query->shouldReceive('selectRaw')->with('SCHEMA_NAME')->andReturnSelf();
+    $query->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.SCHEMATA')->andReturnSelf();
+    $query->shouldReceive('whereRaw')->with('SCHEMA_NAME = ?', [$database])->andReturnSelf();
+    $query->shouldReceive('value')->with('SCHEMA_NAME')->andReturn($database);
+}

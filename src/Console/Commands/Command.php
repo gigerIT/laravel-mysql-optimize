@@ -132,7 +132,9 @@ class Command extends BaseCommand
             $failed = $results->where('success', false);
 
             if ($failed->isNotEmpty()) {
-                $this->error('Optimization failed for: '.$failed->implode('table', ', '));
+                $this->error('Optimization failed for: '.$failed
+                    ->map(fn ($result) => "{$result['table']} ({$result['message']})")
+                    ->implode(', '));
 
                 return self::FAILURE;
             }

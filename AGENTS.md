@@ -106,8 +106,10 @@ runs `OptimizeTablesAction`, prints success count. Queued path dispatches
 
 `src/Actions/OptimizeTablesAction.php` preserves synchronous and default
 monolithic queued flow. Target resolution canonicalizes database/table names
-through `INFORMATION_SCHEMA`; single-table execution qualifies and quotes both
-schema and table. Results contain `table`, `success`, `timestamp`.
+through `INFORMATION_SCHEMA` and throws when one is missing, also for the
+configured database; single-table execution qualifies and quotes both schema and
+table. Results contain `table`, `success`, `message` (server's failure message or
+`null`), `timestamp`.
 
 `src/Jobs/OptimizeTablesJob.php` implements `ShouldQueue` and
 `ShouldBeUnique`. Queue defaults are `tries = 1`, `timeout = 3600`,

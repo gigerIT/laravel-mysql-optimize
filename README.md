@@ -265,8 +265,9 @@ protected function schedule(Schedule $schedule)
 
 ## Behavior and logging
 
-- Synchronous runs show a progress bar and success counts in the console. The command exits with a non-zero code when the run fails or any table could not be optimized, and names the failed tables.
+- Synchronous runs show a progress bar and success counts in the console. The command exits with a non-zero code when the run fails or any table could not be optimized, and prints each failed table with the server's message.
 - Tables whose storage engine does not support `OPTIMIZE TABLE`, such as `MEMORY` or `CSV`, count as successful because there is nothing to optimize.
+- A target database that does not exist fails the run, whether it comes from `--database` or from `mysql-optimizer.database`. Queued jobs fail with `DatabaseNotFoundException`. An existing database without tables succeeds.
 - Default queued runs log start/completion and per-table results (unless `--no-log` is used).
 - Per-table queued runs log parent dispatch and each child result with a shared run ID; no aggregate completion state is persisted.
 
