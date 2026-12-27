@@ -73,13 +73,13 @@ class ResolveOptimizationTargetsAction
 
     private function tablesQuery(string $database): Builder
     {
-        // Exclude views instead of requiring BASE TABLE: MariaDB reports system-versioned tables as their own type.
+        // Exclude views and sequences instead of requiring BASE TABLE: MariaDB reports system-versioned tables as their own type.
         return $this->builder
             ->newQuery()
             ->selectRaw('TABLE_NAME')
             ->fromRaw('INFORMATION_SCHEMA.TABLES')
             ->whereRaw('TABLE_SCHEMA = ?', [$database])
-            ->whereRaw("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')");
+            ->whereRaw("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')");
     }
 
     private function orderCanonicalTables(Collection $requestedTables, Collection $canonicalTables): Collection

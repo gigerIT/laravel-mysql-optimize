@@ -21,7 +21,7 @@ it('resolves optimization targets with database and tables', function () {
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([
         (object) ['TABLE_NAME' => 'users'],
         (object) ['TABLE_NAME' => 'posts'],
@@ -66,7 +66,7 @@ it('orchestrates one child per resolved table on actual route with one run id', 
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['requested_db'])->andReturnSelf();
-    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+    $query->shouldReceive('whereRaw')->once()->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()
         ->with('TABLE_NAME IN (?,?)', ['users', 'posts'])->andReturnSelf();
     $query->shouldReceive('get')->once()->andReturn(collect([

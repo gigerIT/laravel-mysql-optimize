@@ -22,7 +22,7 @@ describe('resolveDatabase', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
         ]));
@@ -46,7 +46,7 @@ describe('resolveDatabase', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'posts'],
         ]));
@@ -86,7 +86,7 @@ describe('resolveDatabase', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['custom_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
         ]));
@@ -112,7 +112,7 @@ describe('resolveTables', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
             (object) ['TABLE_NAME' => 'posts'],
@@ -137,7 +137,7 @@ describe('resolveTables', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_NAME IN (?,?)', ['users', 'posts'])->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
@@ -164,7 +164,7 @@ describe('resolveTables', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_NAME IN (?)', ['nonexistent'])->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect());
 
@@ -181,7 +181,7 @@ describe('execute', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
         ]));
@@ -208,7 +208,7 @@ describe('execute', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
             (object) ['TABLE_NAME' => 'posts'],
@@ -237,7 +237,7 @@ describe('execute', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
         ]));
@@ -262,7 +262,7 @@ describe('getTableCount', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
             (object) ['TABLE_NAME' => 'posts'],
@@ -284,7 +284,7 @@ describe('getTableCount', function () {
         $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
         $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
-        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW')")->andReturnSelf();
+        $queryBuilder->shouldReceive('whereRaw')->with("TABLE_TYPE NOT IN ('VIEW', 'SYSTEM VIEW', 'SEQUENCE')")->andReturnSelf();
         $queryBuilder->shouldReceive('whereRaw')->with('TABLE_NAME IN (?,?)', ['users', 'posts'])->andReturnSelf();
         $queryBuilder->shouldReceive('get')->andReturn(collect([
             (object) ['TABLE_NAME' => 'users'],
