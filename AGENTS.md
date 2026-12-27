@@ -116,7 +116,13 @@ table. Results contain `table`, `success`, `message` (server's failure message o
 `uniqueFor = 0`, `backoff = 3600`; published config can override runtime and
 routing. Default mode remains one sequential monolithic job. Opt-in
 `queue.per_table` fans out unique `OptimizeTableJob` children and requires an
-explicit dedicated connection and queue intended for one worker.
+explicit dedicated connection and queue intended for one worker. When the server
+reports a failed table without an exception, the monolithic job finishes the
+other tables and then fails without a retry; a per-table job throws and uses its
+configured attempts. On a real queue job the monolithic job calls `fail()` and
+returns, because job middleware can release a failed job that also throws. It
+throws only without a job or on a `SyncJob`; the per-table orchestrator does the
+same after a sync connection ran its children inline.
 
 Queued execution validates inspectable queue reservation settings before
 command dispatch and again against the actual reserved connection before DDL.

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use MySQLOptimizer\Exceptions\DatabaseNotFoundException;
+use MySQLOptimizer\Exceptions\OptimizationFailedException;
 use MySQLOptimizer\Jobs\OptimizeTablesJob;
 
 beforeEach(function () {
@@ -111,6 +112,22 @@ describe('db:optimize command', function () {
 
         OptimizeTablesJob::dispatchSync();
     })->throws(DatabaseNotFoundException::class);
+
+    it('fails the queued job with the server message when one table fails', function () {
+        config(['queue.connections.sync' => ['driver' => 'sync']]);
+        DB::statement("SET SESSION sql_mode = ''");
+        DB::statement("CREATE TABLE test_zero_date (d DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00') ENGINE=InnoDB");
+        DB::statement("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE'");
+
+        try {
+            OptimizeTablesJob::dispatchSync(null, ['test_zero_date', 'test_users']);
+        } finally {
+            DB::statement('DROP TABLE test_zero_date');
+        }
+    })->throws(
+        OptimizationFailedException::class,
+        "Optimization failed for 1 of 2 tables: test_zero_date (Invalid default value for 'd')",
+    );
 
     it('shows error for non-existent database', function () {
         $this->artisan('db:optimize', ['--database' => 'non_existent_db_xyz'])

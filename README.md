@@ -56,6 +56,7 @@ return [
 - `queue.connection` is a Laravel queue connection key, such as `redis-optimizer`. `null` inherits `queue.default`.
 - `queue.name` is the queue name within that connection. `null` inherits the connection's default queue.
 - `queue.timeout`, `queue.tries`, and `queue.backoff` configure the queued job runtime. In per-table mode, the parent orchestrator always uses one attempt; child jobs use the configured values.
+- If the server reports a failed table without an exception, the default sequential job fails at once, even with `queue.tries` above 1, because a retry would optimize the tables that already succeeded again. Exceptions such as a lost connection still use the configured attempts.
 - `queue.unique_for` configures Laravel's unique-dispatch lock. `0` uses cache-store-specific lock duration behavior. For example, Redis creates a lock without a TTL, while Laravel's database cache lock uses its store default timeout. Laravel normally releases the lock after successful processing or final failure. An abruptly killed worker can leave a stale lock when the store has no suitable expiry; after confirming no optimizer job or DDL is still running, remove only the affected lock using that cache backend's tooling. A finite value avoids an indefinite stale lock, but it must cover queue wait time plus job timeout plus at least 10 seconds.
 - `queue.per_table=false` keeps the default sequential behavior. See [Per-table mode](#per-table-mode) before opting in.
 
@@ -268,13 +269,16 @@ protected function schedule(Schedule $schedule)
 - Synchronous runs show a progress bar and success counts in the console. The command exits with a non-zero code when the run fails or any table could not be optimized, and prints each failed table with the server's message.
 - Tables whose storage engine does not support `OPTIMIZE TABLE`, such as `MEMORY` or `CSV`, count as successful because there is nothing to optimize.
 - A target database that does not exist fails the run, whether it comes from `--database` or from `mysql-optimizer.database`. Queued jobs fail with `DatabaseNotFoundException`. An existing database without tables succeeds.
-- Default queued runs log start/completion and per-table results (unless `--no-log` is used).
+- Queued runs in which a table fails appear as failed jobs with `OptimizationFailedException`, which names the tables and the server's messages. Up to v1.6.5 these jobs finished as successful. The sequential job optimizes the remaining tables first; in per-table mode only the job of that table fails, after its configured attempts. On a `sync` connection there is no worker, so the run optimizes the remaining tables and then throws the exception to the caller, in both modes.
+- Default queued runs log start, per-table results, and completion or failure (unless `--no-log` is used). `--no-log` silences only the package's own log lines: the job still fails.
+- When a table fails in the sequential job on a queue worker, the failed job entry, the `JobFailed` event, and the package's log line carry the exception; it does not reach Laravel's exception handler. A failed attempt of a per-table job does.
 - Per-table queued runs log parent dispatch and each child result with a shared run ID; no aggregate completion state is persisted.
 
 ## Exceptions
 
 - `MySQLOptimizer\Exceptions\DatabaseNotFoundException`
 - `MySQLOptimizer\Exceptions\InvalidQueueConfigurationException`
+- `MySQLOptimizer\Exceptions\OptimizationFailedException`
 - `MySQLOptimizer\Exceptions\TableNotFoundException`
 
 ## Operational notes
