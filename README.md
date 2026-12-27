@@ -293,10 +293,7 @@ composer test
 
 ## Contributing
 
-We welcome contributions! Please see:
-
-- [Contributing Guidelines](CONTRIBUTING.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
+We welcome contributions! Please open an issue or a pull request.
 
 ## Standards
 
