@@ -37,6 +37,7 @@ beforeEach(function () {
 afterEach(function () {
     DB::statement('DROP TABLE IF EXISTS test_users');
     DB::statement('DROP TABLE IF EXISTS test_posts');
+    DB::statement('DROP TABLE IF EXISTS test_myisam');
 });
 
 describe('execute', function () {
@@ -120,6 +121,16 @@ describe('optimizeTable', function () {
         $result = $action->optimizeTable('test_users');
 
         expect($result)->toBeTrue();
+    });
+
+    it('reports an unchanged MyISAM table as successful', function () {
+        DB::statement('CREATE TABLE test_myisam (id INT) ENGINE=MyISAM');
+
+        $action = new OptimizeTablesAction(DB::query());
+
+        // The second run always finds the table unchanged.
+        expect($action->optimizeTable('test_myisam'))->toBeTrue()
+            ->and($action->optimizeTable('test_myisam'))->toBeTrue();
     });
 });
 
