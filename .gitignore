@@ -3,3 +3,8 @@ composer.lock
 
 # JetBrains IDEs
 .idea/
+
+# Per-user agent files
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md

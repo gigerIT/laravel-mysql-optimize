@@ -22,6 +22,7 @@ composer.lock text eol=lf linguist-generated=true
 /README.md export-ignore
 /.idea export-ignore
 /.cursor export-ignore
+/AGENTS.md export-ignore
 
 # Mark test files as test code for language statistics
 tests/* linguist-detectable=false 
