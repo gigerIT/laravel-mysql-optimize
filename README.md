@@ -1,5 +1,9 @@
 # MySQL Optimizer
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/gigerit/laravel-mysql-optimizer.svg?style=for-the-badge)](https://packagist.org/packages/gigerit/laravel-mysql-optimizer)
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/gigerit/laravel-mysql-optimize/CI.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/gigerit/laravel-mysql-optimize/actions?query=workflow%3ACI+branch%3Amain)
+[![Total Downloads](https://img.shields.io/packagist/dt/gigerit/laravel-mysql-optimizer.svg?style=for-the-badge)](https://packagist.org/packages/gigerit/laravel-mysql-optimizer)
+
 A Laravel package for optimizing MySQL/MariaDB database tables with support for both synchronous and queued execution.
 
 ## Why use this package?
