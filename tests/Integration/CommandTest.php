@@ -37,15 +37,27 @@ describe('db:optimize command', function () {
             ->assertExitCode(0);
     });
 
+    it('does not fail for a table whose storage engine does not support optimize', function () {
+        DB::statement('CREATE TABLE test_memory (id INT) ENGINE=MEMORY');
+
+        try {
+            $this->artisan('db:optimize', ['--table' => ['test_memory']])
+                ->expectsOutputToContain('1/1 tables optimized successfully')
+                ->assertExitCode(0);
+        } finally {
+            DB::statement('DROP TABLE test_memory');
+        }
+    });
+
     it('shows error for non-existent database', function () {
         $this->artisan('db:optimize', ['--database' => 'non_existent_db_xyz'])
             ->expectsOutputToContain('Optimization failed')
-            ->assertExitCode(0);
+            ->assertExitCode(1);
     });
 
     it('shows error for non-existent table', function () {
         $this->artisan('db:optimize', ['--table' => ['non_existent_table_xyz']])
             ->expectsOutputToContain('Optimization failed')
-            ->assertExitCode(0);
+            ->assertExitCode(1);
     });
 });
