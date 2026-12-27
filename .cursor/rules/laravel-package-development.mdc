@@ -7,7 +7,7 @@ alwaysApply: true
 This is a Laravel package for MySQL optimization. Follow these Laravel package best practices:
 
 ## Package Structure
-- Main entry point is [ServiceProvider.php](mdc:src/ServiceProvider.php) which registers commands, publishes config, and binds services
+- Main entry point is [ServiceProvider.php](mdc:src/ServiceProvider.php) which registers commands and publishes and merges config
 - Console commands live in [src/Console/Commands/](mdc:src/Console/Commands/)
 - Business logic is organized in [Actions](mdc:src/Actions/) for reusable operations
 - Background processing uses [Jobs](mdc:src/Jobs/) for queued operations
@@ -30,7 +30,7 @@ This is a Laravel package for MySQL optimization. Follow these Laravel package b
 - Implement proper exception handling with Laravel's exception classes
 
 ## Dependencies & Compatibility
-- Support Laravel 8.x through 12.x as defined in [composer.json](mdc:composer.json)
+- Support Laravel 8.x through 13.x as defined in [composer.json](mdc:composer.json)
 - Minimize external dependencies—justify any new additions
 - Ensure backward compatibility within supported Laravel versions
 - Use Laravel's service container for dependency injection

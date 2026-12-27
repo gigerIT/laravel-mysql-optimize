@@ -11,7 +11,8 @@
 - `config/` publishable `mysql-optimizer.php`.
 - `src/` package code under `MySQLOptimizer\`: provider, command, action, job,
   exceptions.
-- `tests/` Pest suites: Unit, Feature, Integration; Orchestra Testbench boot.
+- `tests/` Pest suites: Unit, Feature, Integration, RedisIntegration; Orchestra
+  Testbench boot.
 - `CHANGELOG.md` Release Please history.
 - `README.md` install, config, CLI, jobs, scheduling, ops, tests, compat.
 - `composer.json` metadata, deps, autoload, scripts, Laravel discovery.
@@ -41,6 +42,12 @@ Run Unit + Feature:
 
 ```bash
 composer test
+```
+
+Run a single test file:
+
+```bash
+vendor/bin/pest tests/Feature/CommandTest.php
 ```
 
 Run Integration:
