@@ -25,6 +25,7 @@ describe('db:optimize command', function () {
             config(['mysql-optimizer.database' => 'test_db']);
 
             $builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+            mockExistingDatabase($queryBuilder, 'test_db');
             $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();
             $queryBuilder->shouldReceive('fromRaw')->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
             $queryBuilder->shouldReceive('whereRaw')->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -74,6 +75,7 @@ describe('db:optimize command', function () {
             config(['mysql-optimizer.database' => 'test_db']);
 
             $builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+            mockExistingDatabase($queryBuilder, 'test_db');
             $queryBuilder->shouldReceive('selectRaw', 'fromRaw', 'whereRaw')->andReturnSelf();
             $queryBuilder->shouldReceive('get')->andReturn(collect([
                 (object) ['TABLE_NAME' => 'users'],
@@ -90,7 +92,7 @@ describe('db:optimize command', function () {
 
             $this->artisan('db:optimize')
                 ->expectsOutputToContain('Optimization Completed: 1/2 tables optimized successfully')
-                ->expectsOutputToContain('Optimization failed for: posts')
+                ->expectsOutputToContain('Optimization failed for: posts (Operation failed)')
                 ->assertFailed();
         });
 
@@ -106,6 +108,7 @@ describe('db:optimize command', function () {
             config(['mysql-optimizer.database' => 'test_db']);
 
             $builder->shouldReceive('newQuery')->andReturn($queryBuilder);
+            mockExistingDatabase($queryBuilder, 'test_db');
 
             // existsTables check
             $queryBuilder->shouldReceive('selectRaw')->with('TABLE_NAME')->andReturnSelf();

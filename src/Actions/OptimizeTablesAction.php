@@ -27,13 +27,14 @@ class OptimizeTablesAction
         $targets = $this->resolveTargets->execute($database, $tables);
 
         return $targets->tables->map(function ($table) use ($targets, $progressCallback) {
-            $success = $this->optimizeTable($table, $targets->database);
+            $failure = $this->optimizeTableAction->optimize($targets->database, $table);
+            $success = $failure === null;
 
             if ($progressCallback) {
                 $progressCallback($table, $success);
             }
 
-            return $this->resultFor($table, $success);
+            return $this->resultFor($table, $failure);
         });
     }
 
@@ -45,11 +46,12 @@ class OptimizeTablesAction
         );
     }
 
-    private function resultFor(string $table, bool $success): array
+    private function resultFor(string $table, ?string $failure): array
     {
         return [
             'table' => $table,
-            'success' => $success,
+            'success' => $failure === null,
+            'message' => $failure,
             'timestamp' => date('Y-m-d H:i:s'),
         ];
     }

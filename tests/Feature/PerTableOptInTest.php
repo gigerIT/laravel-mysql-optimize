@@ -20,7 +20,8 @@ it('defaults to monolithic mode and executes tables sequentially without childre
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
     $connection = Mockery::mock(Connection::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -103,7 +104,8 @@ it('fans out canonical table names when per table mode is enabled', function () 
 
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -130,7 +132,8 @@ it('resolves requested table aliases to canonical names', function () {
     config(['mysql-optimizer.database' => 'test_db']);
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -149,7 +152,8 @@ it('rejects duplicate requested table identities', function () {
     config(['mysql-optimizer.database' => 'test_db']);
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -223,7 +227,8 @@ it('runs a legacy serialized monolithic job without initialized run id', functio
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
     $connection = Mockery::mock(Connection::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -269,7 +274,8 @@ it('preserves requested table order while resolving canonical names', function (
     config(['mysql-optimizer.database' => 'test_db']);
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -291,7 +297,8 @@ it('preserves exact case-sensitive table identities', function () {
     config(['mysql-optimizer.database' => 'test_db']);
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -314,7 +321,8 @@ it('preserves requested order in synchronous results and progress', function () 
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
     $connection = Mockery::mock(Connection::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();
@@ -364,7 +372,8 @@ it('preserves requested order when dispatching per table children', function () 
 
     $builder = Mockery::mock(Builder::class);
     $query = Mockery::mock(Builder::class);
-    $builder->shouldReceive('newQuery')->once()->andReturn($query);
+    $builder->shouldReceive('newQuery')->twice()->andReturn($query);
+    mockExistingDatabase($query, 'test_db');
     $query->shouldReceive('selectRaw')->once()->with('TABLE_NAME')->andReturnSelf();
     $query->shouldReceive('fromRaw')->once()->with('INFORMATION_SCHEMA.TABLES')->andReturnSelf();
     $query->shouldReceive('whereRaw')->once()->with('TABLE_SCHEMA = ?', ['test_db'])->andReturnSelf();

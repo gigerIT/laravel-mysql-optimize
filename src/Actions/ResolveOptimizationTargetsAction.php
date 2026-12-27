@@ -23,7 +23,7 @@ class ResolveOptimizationTargetsAction
     private function resolveDatabase(?string $database): string
     {
         if ($database === null || $database === 'default') {
-            return config('mysql-optimizer.database');
+            $database = config('mysql-optimizer.database');
         }
 
         $canonicalDatabase = $this->canonicalDatabase($database);
