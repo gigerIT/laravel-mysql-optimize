@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.2](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.1...v1.6.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* report already up-to-date tables as successful ([7b508cf](https://github.com/gigerIT/laravel-mysql-optimize/commit/7b508cf2ca10be02a3bbe2af5bd41e341a4b5e00))
+* report already up-to-date tables as successful ([4a1387c](https://github.com/gigerIT/laravel-mysql-optimize/commit/4a1387cc58f1d45ba164b14150e005f81581f58f))
+
 ## [1.6.1](https://github.com/gigerIT/laravel-mysql-optimize/compare/v1.6.0...v1.6.1) (2026-07-23)
 
 
